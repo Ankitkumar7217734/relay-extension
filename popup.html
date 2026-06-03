@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--bg:#1c1c1e;--fg:#e8e8ea;--dim:#8e8e93;--accent:#5478ee;
+    --track:#2a2a2c;--line:#3a3a3d;--dot:#3fb6c4;--red:#d85454;}
+  body{width:300px;margin:0;padding:16px;background:var(--bg);color:var(--fg);
+    font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  h1{font-size:11px;margin:0 0 14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);
+    display:flex;align-items:center;gap:8px;}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dot);
+    box-shadow:0 0 6px rgba(63,182,196,.6);}
+  .stat{margin-bottom:14px;}
+  .label{font-size:11px;color:var(--dim);margin-bottom:6px;display:flex;justify-content:space-between;}
+  .pct{font-style:italic;font-family:'Iowan Old Style',Georgia,serif;font-size:15px;color:var(--fg);}
+  .track{height:8px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.06) 50%,rgba(224,82,79,.18));
+    border:1px solid rgba(255,255,255,.04);border-radius:5px;overflow:hidden;position:relative;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.4);}
+  .fill{height:100%;border-radius:4px;position:relative;
+    background:linear-gradient(90deg,#3fb6c4,#3b6ef5);
+    box-shadow:0 0 8px rgba(59,110,245,.45);
+    transition:width .55s cubic-bezier(.22,1,.36,1), background .35s ease, box-shadow .35s ease;}
+  .fill[data-level="mid"]{background:linear-gradient(90deg,#3b6ef5,#f0c244);box-shadow:0 0 10px rgba(240,194,68,.45);}
+  .fill[data-level="high"]{background:linear-gradient(90deg,#f0c244,#f08544);box-shadow:0 0 12px rgba(240,133,68,.55);}
+  .fill[data-level="critical"]{background:linear-gradient(90deg,#f08544,#e0524f);box-shadow:0 0 16px rgba(224,82,79,.7);
+    animation:p-pulse 1.4s ease-in-out infinite;}
+  @keyframes p-pulse{0%,100%{box-shadow:0 0 10px rgba(224,82,79,.5);}50%{box-shadow:0 0 22px rgba(224,82,79,.95);}}
+  .shimmer{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,transparent 0%,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%,transparent 100%);
+    background-size:200% 100%;animation:p-shimmer 2.8s linear infinite;mix-blend-mode:overlay;}
+  @keyframes p-shimmer{0%{background-position:120% 0;}100%{background-position:-120% 0;}}
+  .pct[data-level="mid"]{color:#f0c244;}
+  .pct[data-level="high"]{color:#f08544;}
+  .pct[data-level="critical"]{color:#e0524f;}
+  .meta{font-size:11px;color:var(--dim);border-top:1px solid var(--line);
+    padding-top:10px;margin-top:6px;display:flex;justify-content:space-between;}
+  .chip{display:inline-block;padding:2px 7px;border-radius:5px;background:var(--track);
+    border:1px solid var(--line);color:var(--fg);font-size:11px;text-transform:lowercase;}
+  .src{font-size:10px;color:var(--dim);margin-top:8px;word-break:break-all;}
+
+  /* Handoff */
+  .handoff{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;}
+  .handoff-title{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;
+    color:var(--dim);margin-bottom:8px;}
+  .ho-btn{width:100%;background:var(--track);border:1px solid var(--line);color:var(--fg);
+    border-radius:8px;padding:9px 12px;cursor:pointer;font-size:12.5px;font-family:inherit;
+    display:flex;align-items:center;gap:10px;margin-bottom:6px;
+    transition:background .12s ease, border-color .12s ease, transform .1s ease;}
+  .ho-btn:hover{background:#34343a;border-color:var(--accent);}
+  .ho-btn:active{transform:scale(.98);}
+  .ho-btn[disabled]{opacity:.45;cursor:not-allowed;}
+  .ho-icon{width:20px;height:20px;border-radius:5px;color:#fff;font-weight:600;font-size:11.5px;
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .ho-arrow{margin-left:auto;color:var(--dim);font-size:13px;}
+  .toast{margin-top:8px;font-size:11px;color:var(--dim);min-height:14px;
+    transition:opacity .3s ease;opacity:0;}
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+  <h1><span class="dot"></span> relay · CLAUDE HANDOFF</h1>
+
+  <div class="stat">
+    <div class="label"><span>Session (5h)</span><span class="pct" id="sess-val">—</span></div>
+    <div class="track">
+      <div class="fill" id="sess-fill" style="width:0%"></div>
+      <div class="shimmer"></div>
+    </div>
+  </div>
+
+  <div class="stat">
+    <div class="label"><span>Week</span><span class="pct" id="wk-val">—</span></div>
+    <div class="track">
+      <div class="fill" id="wk-fill" style="width:0%"></div>
+      <div class="shimmer"></div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <span>Model <span class="chip" id="model-val">—</span></span>
+    <span id="reset">resets —</span>
+  </div>
+
+  <div class="handoff">
+    <div class="handoff-title">↗ Hand off this conversation</div>
+    <button class="ho-btn" data-target="chatgpt" id="ho-chatgpt">
+      <span class="ho-icon" style="background:#10a37f">G</span>
+      <span>ChatGPT</span>
+      <span class="ho-arrow">→</span>
+    </button>
+    <button class="ho-btn" data-target="gemini" id="ho-gemini">
+      <span class="ho-icon" style="background:#4285f4">✦</span>
+      <span>Gemini</span>
+      <span class="ho-arrow">→</span>
+    </button>
+    <button class="ho-btn" data-target="grok" id="ho-grok">
+      <span class="ho-icon" style="background:#000">𝕏</span>
+      <span>Grok</span>
+      <span class="ho-arrow">→</span>
+    </button>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="src" id="src">source: —</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

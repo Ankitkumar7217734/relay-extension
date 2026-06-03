@@ -1,0 +1,7 @@
+.DS_Store
+*.bak
+icons/generate_icons.py
+icons/icon-master.png
+logo.png
+__MACOSX/
+*.zip
