@@ -49,7 +49,7 @@ const state = {
   weeklyResetAt: null,
   msgsLeft: null,
   model: "sonnet",
-  label: "relay",
+  label: "Relay",
   rawEndpoint: null,
   lastPolledAt: null,
   menuOpen: false,
@@ -380,21 +380,17 @@ function buildBar(bar) {
       <span class="cm-msgs" data-ref="msgs">— msgs</span>
       <span class="cm-chip" data-ref="model">—</span>
       <span class="cm-sep">·</span>
-      <span class="cm-meta cm-wk">
+      <span class="cm-meta" data-ref="reset">—</span>
+    </div>
+    <div class="cm-row cm-row-bottom">
+      <span class="cm-bottom-left">
         <span class="cm-dot cm-dot-sm" data-ref="wkDot"></span>
-        wk
+        <span class="cm-meta">wk</span>
         <span class="cm-mini-track">
           <span class="cm-mini-fill" data-ref="wkFill" style="width:0%"></span>
         </span>
         <span class="cm-wk-pct" data-ref="wkPct">—</span>
-      </span>
-    </div>
-    <div class="cm-row cm-row-bottom">
-      <span class="cm-bottom-times">
-        <span class="cm-meta cm-time-label">resets</span>
-        <span class="cm-meta" data-ref="reset">—</span>
         <span class="cm-sep">·</span>
-        <span class="cm-meta cm-time-label">wk resets</span>
         <span class="cm-meta" data-ref="wkReset">—</span>
       </span>
       <button class="cm-handoff" data-ref="handoff" title="Send this conversation to another model" aria-expanded="false">
@@ -777,9 +773,8 @@ function injectStyles() {
       font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
       color:#cfcfd1;font-size:12px;line-height:1;user-select:none;}
     #cm-bar .cm-row-stats{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;}
-    #cm-bar .cm-row-bottom{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:5px;position:relative;}
-    #cm-bar .cm-bottom-times{display:flex;align-items:center;gap:6px;margin-right:auto;}
-    #cm-bar .cm-time-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#6a6a6e;}
+    #cm-bar .cm-row-bottom{display:flex;align-items:center;gap:10px;margin-top:4px;position:relative;}
+    #cm-bar .cm-bottom-left{display:flex;align-items:center;gap:6px;margin-right:auto;}
     #cm-bar .cm-dot{width:8px;height:8px;border-radius:50%;background:#3fb6c4;
       box-shadow:0 0 8px rgba(63,182,196,.65);display:inline-block;transition:background .3s, box-shadow .3s;}
     #cm-bar .cm-dot[data-level="mid"]{background:#f0c244;box-shadow:0 0 8px rgba(240,194,68,.6);}
@@ -800,12 +795,12 @@ function injectStyles() {
     #cm-bar .cm-pct[data-level="critical"]{color:#e0524f;}
 
     /* Main session track */
-    #cm-bar .cm-track{flex:1;min-width:140px;max-width:320px;height:8px;border-radius:5px;
+    #cm-bar .cm-track{flex:1;min-width:100px;max-width:320px;height:8px;border-radius:3px;
       background:linear-gradient(90deg,rgba(255,255,255,.04) 0%,rgba(255,255,255,.06) 50%,rgba(224,82,79,.18) 100%);
       border:1px solid rgba(255,255,255,.04);
       overflow:hidden;position:relative;cursor:help;
       box-shadow:inset 0 1px 2px rgba(0,0,0,.4);}
-    #cm-bar .cm-fill{display:block;height:100%;border-radius:4px;position:relative;
+    #cm-bar .cm-fill{display:block;height:100%;border-radius:3px;position:relative;
       transition:width .55s cubic-bezier(.22,1,.36,1), background .35s ease, box-shadow .35s ease;
       background:linear-gradient(90deg,#3fb6c4 0%,#3b6ef5 100%);
       box-shadow:0 0 8px rgba(59,110,245,.45);}
@@ -862,8 +857,7 @@ function injectStyles() {
       text-transform:lowercase;letter-spacing:.3px;}
     #cm-bar .cm-sep{color:#5a5a5e;}
     #cm-bar .cm-meta{color:#8e8e93;}
-    #cm-bar .cm-wk{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;}
-    #cm-bar .cm-wk-reset{color:#8e8e93;}
+    #cm-bar .cm-wk{display:inline-flex;align-items:center;gap:5px;}
     #cm-bar .cm-handoff{background:#2a2a2c;border:1px solid #3a3a3d;
       color:#e8e8ea;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11.5px;
       display:inline-flex;align-items:center;gap:6px;font-family:inherit;
